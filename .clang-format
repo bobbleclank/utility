@@ -1,0 +1,7 @@
+BasedOnStyle: LLVM
+PointerAlignment: Left
+
+AllowShortEnumsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: Inline
+BreakTemplateDeclarations: Yes
+PackConstructorInitializers: NextLine
