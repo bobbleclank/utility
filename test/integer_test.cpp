@@ -93,6 +93,48 @@ TYPED_TEST(Integer_signed_test, value_constructor) {
   }
 }
 
+TYPED_TEST(Integer_test, unary_plus_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam i(1);
+    ASSERT_EQ((+i).value(), Value_type{1});
+  }
+  {
+    TypeParam i(0);
+    ASSERT_EQ((+i).value(), Value_type{0});
+  }
+  {
+    TypeParam i(1);
+    static_assert(std::is_same_v<decltype(+i), TypeParam>);
+  }
+
+  static_assert((+TypeParam(1)).value() == Value_type{1});
+}
+
+TYPED_TEST(Integer_signed_test, unary_minus_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam i(1);
+    ASSERT_EQ((-i).value(), Value_type{-1});
+  }
+  {
+    TypeParam i(-1);
+    ASSERT_EQ((-i).value(), Value_type{1});
+  }
+  {
+    TypeParam i(0);
+    ASSERT_EQ((-i).value(), Value_type{0});
+  }
+  {
+    TypeParam i(1);
+    static_assert(std::is_same_v<decltype(-i), TypeParam>);
+  }
+
+  static_assert((-TypeParam(1)).value() == Value_type{-1});
+}
+
 TYPED_TEST(Integer_test, addition_assignment_operator) {
   using Value_type = typename TypeParam::Value_type;
 

@@ -17,6 +17,15 @@ public:
 
   constexpr Value_type value() const { return value_; }
 
+  constexpr Integer operator+() const { return *this; }
+
+  constexpr Integer operator-() const
+    requires std::signed_integral<Value_type>
+  {
+    // Negation promotes types narrower than int
+    return Integer(static_cast<Value_type>(-value_));
+  }
+
   constexpr Integer& operator+=(Integer rhs) {
     value_ += rhs.value_;
     return *this;
