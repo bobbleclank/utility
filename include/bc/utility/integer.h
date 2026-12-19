@@ -17,6 +17,16 @@ public:
 
   constexpr Value_type value() const { return value_; }
 
+  constexpr Integer& operator+=(Integer rhs) {
+    value_ += rhs.value_;
+    return *this;
+  }
+
+  constexpr Integer& operator-=(Integer rhs) {
+    value_ -= rhs.value_;
+    return *this;
+  }
+
   friend std::strong_ordering operator<=>(Integer, Integer) = default;
 
 private:
