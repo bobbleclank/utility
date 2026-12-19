@@ -161,6 +161,61 @@ TYPED_TEST(Integer_signed_test, subtraction_assignment_operator) {
   ASSERT_EQ(i.value(), Value_type{-2});
 }
 
+TYPED_TEST(Integer_test, addition_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam i = TypeParam(1) + TypeParam(2);
+    ASSERT_EQ(i.value(), Value_type{3});
+  }
+  {
+    TypeParam i = TypeParam(2) + TypeParam(0);
+    ASSERT_EQ(i.value(), Value_type{2});
+  }
+  {
+    TypeParam i(1);
+    TypeParam j(2);
+    static_assert(std::is_same_v<decltype(i + j), TypeParam>);
+    TypeParam k = i + j;
+    ASSERT_EQ(i.value(), Value_type{1});
+    ASSERT_EQ(j.value(), Value_type{2});
+    ASSERT_EQ(k.value(), Value_type{3});
+  }
+
+  static_assert((TypeParam(1) + TypeParam(2)).value() == Value_type{3});
+}
+
+TYPED_TEST(Integer_test, subtraction_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam i = TypeParam(3) - TypeParam(2);
+    ASSERT_EQ(i.value(), Value_type{1});
+  }
+  {
+    TypeParam i = TypeParam(2) - TypeParam(0);
+    ASSERT_EQ(i.value(), Value_type{2});
+  }
+  {
+    TypeParam i(3);
+    TypeParam j(2);
+    static_assert(std::is_same_v<decltype(i - j), TypeParam>);
+    TypeParam k = i - j;
+    ASSERT_EQ(i.value(), Value_type{3});
+    ASSERT_EQ(j.value(), Value_type{2});
+    ASSERT_EQ(k.value(), Value_type{1});
+  }
+
+  static_assert((TypeParam(3) - TypeParam(2)).value() == Value_type{1});
+}
+
+TYPED_TEST(Integer_signed_test, subtraction_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  TypeParam i = TypeParam(1) - TypeParam(3);
+  ASSERT_EQ(i.value(), Value_type{-2});
+}
+
 TYPED_TEST(Integer_test, comparison_operators) {
   TypeParam low(1);
   TypeParam high(2);

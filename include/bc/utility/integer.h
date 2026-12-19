@@ -27,6 +27,16 @@ public:
     return *this;
   }
 
+  friend constexpr Integer operator+(Integer lhs, Integer rhs) {
+    lhs += rhs;
+    return lhs;
+  }
+
+  friend constexpr Integer operator-(Integer lhs, Integer rhs) {
+    lhs -= rhs;
+    return lhs;
+  }
+
   friend std::strong_ordering operator<=>(Integer, Integer) = default;
 
 private:
