@@ -3,6 +3,8 @@
 
 #include <compare>
 #include <concepts>
+#include <cstddef>
+#include <functional>
 #include <iosfwd>
 
 namespace bc::utility {
@@ -59,5 +61,12 @@ private:
 };
 
 } // namespace bc::utility
+
+template <std::integral Value, typename Tag>
+struct std::hash<bc::utility::Integer<Value, Tag>> {
+  std::size_t operator()(bc::utility::Integer<Value, Tag> i) const noexcept {
+    return std::hash<Value>()(i.value());
+  }
+};
 
 #endif
