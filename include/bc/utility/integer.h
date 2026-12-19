@@ -4,6 +4,7 @@
 #include <compare>
 #include <concepts>
 #include <cstddef>
+#include <format>
 #include <functional>
 #include <iosfwd>
 
@@ -61,6 +62,16 @@ private:
 };
 
 } // namespace bc::utility
+
+template <std::integral Value, typename Tag>
+struct std::formatter<bc::utility::Integer<Value, Tag>>
+    : std::formatter<Value> {
+  template <typename Format_context>
+  typename Format_context::iterator format(bc::utility::Integer<Value, Tag> i,
+                                           Format_context& ctx) const {
+    return std::formatter<Value>::format(i.value(), ctx);
+  }
+};
 
 template <std::integral Value, typename Tag>
 struct std::hash<bc::utility::Integer<Value, Tag>> {

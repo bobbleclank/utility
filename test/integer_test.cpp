@@ -1,6 +1,7 @@
 #include "bc/utility/integer.h"
 
 #include <cstdint>
+#include <format>
 #include <functional>
 #include <limits>
 #include <sstream>
@@ -329,6 +330,16 @@ TEST(Integer, stream_insertion_operator_8_bit) {
     oss << Integer<std::uint8_t, Tag>(65);
     ASSERT_EQ(oss.str(), "65");
   }
+}
+
+TYPED_TEST(Integer_test, formatter) {
+  ASSERT_EQ(std::format("{}", TypeParam(123)), "123");
+  ASSERT_EQ(std::format("{}", TypeParam(0)), "0");
+  ASSERT_EQ(std::format("{:>5}", TypeParam(123)), "  123");
+}
+
+TYPED_TEST(Integer_signed_test, formatter) {
+  ASSERT_EQ(std::format("{}", TypeParam(-123)), "-123");
 }
 
 TYPED_TEST(Integer_test, hash) {
