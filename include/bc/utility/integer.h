@@ -3,6 +3,7 @@
 
 #include <compare>
 #include <concepts>
+#include <iosfwd>
 
 namespace bc::utility {
 
@@ -47,6 +48,11 @@ public:
   }
 
   friend std::strong_ordering operator<=>(Integer, Integer) = default;
+
+  friend std::ostream& operator<<(std::ostream& os, Integer rhs) {
+    // Unary plus so 8-bit types print as numbers, not characters
+    return os << +rhs.value_;
+  }
 
 private:
   Value_type value_ = 0;

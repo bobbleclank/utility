@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <limits>
+#include <sstream>
 #include <type_traits>
 
 #include <gtest/gtest.h>
@@ -294,4 +295,36 @@ TYPED_TEST(Integer_test, comparison_operators) {
 
   static_assert(TypeParam(1) == TypeParam(1));
   static_assert(TypeParam(1) < TypeParam(2));
+}
+
+TYPED_TEST(Integer_test, stream_insertion_operator) {
+  {
+    std::ostringstream oss;
+    oss << TypeParam(123);
+    ASSERT_EQ(oss.str(), "123");
+  }
+  {
+    std::ostringstream oss;
+    oss << TypeParam(0);
+    ASSERT_EQ(oss.str(), "0");
+  }
+}
+
+TYPED_TEST(Integer_signed_test, stream_insertion_operator) {
+  std::ostringstream oss;
+  oss << TypeParam(-123);
+  ASSERT_EQ(oss.str(), "-123");
+}
+
+TEST(Integer, stream_insertion_operator_8_bit) {
+  {
+    std::ostringstream oss;
+    oss << Integer<std::int8_t, Tag>(65);
+    ASSERT_EQ(oss.str(), "65");
+  }
+  {
+    std::ostringstream oss;
+    oss << Integer<std::uint8_t, Tag>(65);
+    ASSERT_EQ(oss.str(), "65");
+  }
 }
