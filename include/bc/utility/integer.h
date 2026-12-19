@@ -1,0 +1,28 @@
+#ifndef INCLUDE_BC_UTILITY_INTEGER_H
+#define INCLUDE_BC_UTILITY_INTEGER_H
+
+#include <compare>
+#include <concepts>
+
+namespace bc::utility {
+
+template <std::integral Value, typename Tag>
+class Integer {
+public:
+  using Value_type = Value;
+
+  Integer() = default;
+
+  constexpr explicit Integer(Value_type value) : value_(value) {}
+
+  constexpr Value_type value() const { return value_; }
+
+  friend std::strong_ordering operator<=>(Integer, Integer) = default;
+
+private:
+  Value_type value_ = 0;
+};
+
+} // namespace bc::utility
+
+#endif

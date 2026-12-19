@@ -1,0 +1,132 @@
+#include "bc/utility/integer.h"
+
+#include <cstdint>
+#include <limits>
+#include <type_traits>
+
+#include <gtest/gtest.h>
+
+using namespace bc::utility;
+
+namespace {
+
+struct Tag {};
+
+template <typename T>
+class Integer_test : public testing::Test {};
+
+using Integer_types =
+    testing::Types<Integer<std::int16_t, Tag>, Integer<std::uint16_t, Tag>,
+                   Integer<std::int32_t, Tag>, Integer<std::uint32_t, Tag>,
+                   Integer<std::int64_t, Tag>, Integer<std::uint64_t, Tag>>;
+
+TYPED_TEST_SUITE(Integer_test, Integer_types);
+
+template <typename T>
+class Integer_signed_test : public testing::Test {};
+
+using Integer_signed_types =
+    testing::Types<Integer<std::int16_t, Tag>, Integer<std::int32_t, Tag>,
+                   Integer<std::int64_t, Tag>>;
+
+TYPED_TEST_SUITE(Integer_signed_test, Integer_signed_types);
+
+} // namespace
+
+TEST(Integer, value_type) {
+  using Int32 = Integer<std::int32_t, Tag>;
+  static_assert(std::is_same_v<Int32::Value_type, std::int32_t>);
+
+  using UInt64 = Integer<std::uint64_t, Tag>;
+  static_assert(std::is_same_v<UInt64::Value_type, std::uint64_t>);
+}
+
+TYPED_TEST(Integer_test, default_constructor) {
+  using Value_type = typename TypeParam::Value_type;
+
+  TypeParam i;
+  ASSERT_EQ(i.value(), Value_type{0});
+
+  static_assert(TypeParam().value() == Value_type{0});
+}
+
+TYPED_TEST(Integer_test, value_constructor) {
+  using Value_type = typename TypeParam::Value_type;
+
+  constexpr auto min = std::numeric_limits<Value_type>::min();
+  constexpr auto max = std::numeric_limits<Value_type>::max();
+
+  {
+    TypeParam i(min);
+    ASSERT_EQ(i.value(), min);
+  }
+  {
+    TypeParam i(0);
+    ASSERT_EQ(i.value(), Value_type{0});
+  }
+  {
+    TypeParam i(1);
+    ASSERT_EQ(i.value(), Value_type{1});
+  }
+  {
+    TypeParam i(123);
+    ASSERT_EQ(i.value(), Value_type{123});
+  }
+  {
+    TypeParam i(max);
+    ASSERT_EQ(i.value(), max);
+  }
+
+  static_assert(TypeParam(1).value() == Value_type{1});
+}
+
+TYPED_TEST(Integer_signed_test, value_constructor) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam i(-123);
+    ASSERT_EQ(i.value(), Value_type{-123});
+  }
+  {
+    TypeParam i(-1);
+    ASSERT_EQ(i.value(), Value_type{-1});
+  }
+}
+
+TYPED_TEST(Integer_test, comparison_operators) {
+  TypeParam low(1);
+  TypeParam high(2);
+
+  ASSERT_TRUE(low == low);
+  ASSERT_FALSE(low == high);
+  ASSERT_FALSE(high == low);
+  ASSERT_TRUE(high == high);
+
+  ASSERT_FALSE(low != low);
+  ASSERT_TRUE(low != high);
+  ASSERT_TRUE(high != low);
+  ASSERT_FALSE(high != high);
+
+  ASSERT_FALSE(low < low);
+  ASSERT_TRUE(low < high);
+  ASSERT_FALSE(high < low);
+  ASSERT_FALSE(high < high);
+
+  ASSERT_FALSE(low > low);
+  ASSERT_FALSE(low > high);
+  ASSERT_TRUE(high > low);
+  ASSERT_FALSE(high > high);
+
+  ASSERT_TRUE(low <= low);
+  ASSERT_TRUE(low <= high);
+  ASSERT_FALSE(high <= low);
+  ASSERT_TRUE(high <= high);
+
+  ASSERT_TRUE(low >= low);
+  ASSERT_FALSE(low >= high);
+  ASSERT_TRUE(high >= low);
+  ASSERT_TRUE(high >= high);
+
+  static_assert(TypeParam(1) == TypeParam(1));
+  static_assert(TypeParam(1) < TypeParam(2));
+}
