@@ -40,6 +40,26 @@ public:
     return *this;
   }
 
+  constexpr Integer& operator*=(Value_type rhs) {
+    value_ *= rhs;
+    return *this;
+  }
+
+  constexpr Integer& operator/=(Value_type rhs) {
+    value_ /= rhs;
+    return *this;
+  }
+
+  constexpr Integer& operator%=(Value_type rhs) {
+    value_ %= rhs;
+    return *this;
+  }
+
+  constexpr Integer& operator%=(Integer rhs) {
+    value_ %= rhs.value_;
+    return *this;
+  }
+
   friend constexpr Integer operator+(Integer lhs, Integer rhs) {
     lhs += rhs;
     return lhs;
