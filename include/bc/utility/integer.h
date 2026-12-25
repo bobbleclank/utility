@@ -70,6 +70,35 @@ public:
     return lhs;
   }
 
+  friend constexpr Integer operator*(Integer lhs, Value_type rhs) {
+    lhs *= rhs;
+    return lhs;
+  }
+
+  friend constexpr Integer operator*(Value_type lhs, Integer rhs) {
+    rhs *= lhs;
+    return rhs;
+  }
+
+  friend constexpr Integer operator/(Integer lhs, Value_type rhs) {
+    lhs /= rhs;
+    return lhs;
+  }
+
+  friend constexpr Value_type operator/(Integer lhs, Integer rhs) {
+    return lhs.value_ / rhs.value_;
+  }
+
+  friend constexpr Integer operator%(Integer lhs, Value_type rhs) {
+    lhs %= rhs;
+    return lhs;
+  }
+
+  friend constexpr Integer operator%(Integer lhs, Integer rhs) {
+    lhs %= rhs;
+    return lhs;
+  }
+
   friend std::strong_ordering operator<=>(Integer, Integer) = default;
 
   friend std::ostream& operator<<(std::ostream& os, Integer rhs) {

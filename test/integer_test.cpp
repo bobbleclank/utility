@@ -444,6 +444,228 @@ TYPED_TEST(Integer_signed_test, subtraction_operator) {
   ASSERT_EQ(i.value(), Value_type{-2});
 }
 
+TYPED_TEST(Integer_test, multiplication_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam i = TypeParam(3) * 2;
+    ASSERT_EQ(i.value(), Value_type{6});
+  }
+  {
+    TypeParam i = TypeParam(3) * 1;
+    ASSERT_EQ(i.value(), Value_type{3});
+  }
+  {
+    TypeParam i = TypeParam(3) * 0;
+    ASSERT_EQ(i.value(), Value_type{0});
+  }
+  {
+    TypeParam i(3);
+    static_assert(std::is_same_v<decltype(i * 2), TypeParam>);
+    TypeParam j = i * 2;
+    ASSERT_EQ(i.value(), Value_type{3});
+    ASSERT_EQ(j.value(), Value_type{6});
+  }
+
+  {
+    TypeParam i = 2 * TypeParam(3);
+    ASSERT_EQ(i.value(), Value_type{6});
+  }
+  {
+    TypeParam i = 1 * TypeParam(3);
+    ASSERT_EQ(i.value(), Value_type{3});
+  }
+  {
+    TypeParam i = 0 * TypeParam(3);
+    ASSERT_EQ(i.value(), Value_type{0});
+  }
+  {
+    TypeParam i(3);
+    static_assert(std::is_same_v<decltype(2 * i), TypeParam>);
+    TypeParam j = 2 * i;
+    ASSERT_EQ(i.value(), Value_type{3});
+    ASSERT_EQ(j.value(), Value_type{6});
+  }
+
+  static_assert((TypeParam(3) * 2).value() == Value_type{6});
+
+  static_assert((2 * TypeParam(3)).value() == Value_type{6});
+}
+
+TYPED_TEST(Integer_signed_test, multiplication_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam i = TypeParam(3) * -2;
+    ASSERT_EQ(i.value(), Value_type{-6});
+  }
+  {
+    TypeParam i = TypeParam(-3) * 2;
+    ASSERT_EQ(i.value(), Value_type{-6});
+  }
+
+  {
+    TypeParam i = -2 * TypeParam(3);
+    ASSERT_EQ(i.value(), Value_type{-6});
+  }
+  {
+    TypeParam i = 2 * TypeParam(-3);
+    ASSERT_EQ(i.value(), Value_type{-6});
+  }
+}
+
+TYPED_TEST(Integer_test, division_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam i = TypeParam(6) / 2;
+    ASSERT_EQ(i.value(), Value_type{3});
+  }
+  {
+    TypeParam i = TypeParam(7) / 2;
+    ASSERT_EQ(i.value(), Value_type{3});
+  }
+  {
+    TypeParam i = TypeParam(3) / 1;
+    ASSERT_EQ(i.value(), Value_type{3});
+  }
+  {
+    TypeParam i = TypeParam(0) / 2;
+    ASSERT_EQ(i.value(), Value_type{0});
+  }
+  {
+    TypeParam i(6);
+    static_assert(std::is_same_v<decltype(i / 2), TypeParam>);
+    TypeParam j = i / 2;
+    ASSERT_EQ(i.value(), Value_type{6});
+    ASSERT_EQ(j.value(), Value_type{3});
+  }
+
+  {
+    Value_type val = TypeParam(6) / TypeParam(2);
+    ASSERT_EQ(val, Value_type{3});
+  }
+  {
+    Value_type val = TypeParam(7) / TypeParam(2);
+    ASSERT_EQ(val, Value_type{3});
+  }
+  {
+    Value_type val = TypeParam(3) / TypeParam(1);
+    ASSERT_EQ(val, Value_type{3});
+  }
+  {
+    Value_type val = TypeParam(0) / TypeParam(2);
+    ASSERT_EQ(val, Value_type{0});
+  }
+  {
+    TypeParam i(6);
+    TypeParam j(2);
+    static_assert(std::is_same_v<decltype(i / j), Value_type>);
+    Value_type val = i / j;
+    ASSERT_EQ(i.value(), Value_type{6});
+    ASSERT_EQ(j.value(), Value_type{2});
+    ASSERT_EQ(val, Value_type{3});
+  }
+
+  static_assert((TypeParam(6) / 2).value() == Value_type{3});
+
+  static_assert(TypeParam(6) / TypeParam(2) == Value_type{3});
+}
+
+TYPED_TEST(Integer_signed_test, division_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam i = TypeParam(7) / -2;
+    ASSERT_EQ(i.value(), Value_type{-3});
+  }
+  {
+    TypeParam i = TypeParam(-7) / 2;
+    ASSERT_EQ(i.value(), Value_type{-3});
+  }
+
+  {
+    Value_type val = TypeParam(7) / TypeParam(-2);
+    ASSERT_EQ(val, Value_type{-3});
+  }
+  {
+    Value_type val = TypeParam(-7) / TypeParam(2);
+    ASSERT_EQ(val, Value_type{-3});
+  }
+}
+
+TYPED_TEST(Integer_test, remainder_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam i = TypeParam(6) % 2;
+    ASSERT_EQ(i.value(), Value_type{0});
+  }
+  {
+    TypeParam i = TypeParam(7) % 2;
+    ASSERT_EQ(i.value(), Value_type{1});
+  }
+  {
+    TypeParam i = TypeParam(0) % 2;
+    ASSERT_EQ(i.value(), Value_type{0});
+  }
+  {
+    TypeParam i(7);
+    static_assert(std::is_same_v<decltype(i % 2), TypeParam>);
+    TypeParam j = i % 2;
+    ASSERT_EQ(i.value(), Value_type{7});
+    ASSERT_EQ(j.value(), Value_type{1});
+  }
+
+  {
+    TypeParam i = TypeParam(6) % TypeParam(2);
+    ASSERT_EQ(i.value(), Value_type{0});
+  }
+  {
+    TypeParam i = TypeParam(7) % TypeParam(2);
+    ASSERT_EQ(i.value(), Value_type{1});
+  }
+  {
+    TypeParam i = TypeParam(0) % TypeParam(2);
+    ASSERT_EQ(i.value(), Value_type{0});
+  }
+  {
+    TypeParam i(7);
+    TypeParam j(2);
+    static_assert(std::is_same_v<decltype(i % j), TypeParam>);
+    TypeParam k = i % j;
+    ASSERT_EQ(i.value(), Value_type{7});
+    ASSERT_EQ(j.value(), Value_type{2});
+    ASSERT_EQ(k.value(), Value_type{1});
+  }
+
+  static_assert((TypeParam(7) % 2).value() == Value_type{1});
+
+  static_assert((TypeParam(7) % TypeParam(2)).value() == Value_type{1});
+}
+
+TYPED_TEST(Integer_signed_test, remainder_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam i = TypeParam(7) % -2;
+    ASSERT_EQ(i.value(), Value_type{1});
+  }
+  {
+    TypeParam i = TypeParam(-7) % 2;
+    ASSERT_EQ(i.value(), Value_type{-1});
+  }
+
+  {
+    TypeParam i = TypeParam(7) % TypeParam(-2);
+    ASSERT_EQ(i.value(), Value_type{1});
+  }
+  {
+    TypeParam i = TypeParam(-7) % TypeParam(2);
+    ASSERT_EQ(i.value(), Value_type{-1});
+  }
+}
+
 TYPED_TEST(Integer_test, comparison_operators) {
   TypeParam low(1);
   TypeParam high(2);
