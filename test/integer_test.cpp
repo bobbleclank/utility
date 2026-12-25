@@ -35,7 +35,28 @@ using Integer_signed_types =
 
 TYPED_TEST_SUITE(Integer_signed_test, Integer_signed_types);
 
+template <typename T>
+concept Valid_integer = requires { typename Integer<T, Tag>; };
+
 } // namespace
+
+TEST(Integer, value_constraint) {
+  static_assert(Valid_integer<std::int8_t>);
+  static_assert(Valid_integer<std::uint8_t>);
+  static_assert(Valid_integer<std::int16_t>);
+  static_assert(Valid_integer<std::uint16_t>);
+  static_assert(Valid_integer<std::int32_t>);
+  static_assert(Valid_integer<std::uint32_t>);
+  static_assert(Valid_integer<std::int64_t>);
+  static_assert(Valid_integer<std::uint64_t>);
+
+  static_assert(!Valid_integer<bool>);
+  static_assert(!Valid_integer<char>);
+  static_assert(!Valid_integer<wchar_t>);
+  static_assert(!Valid_integer<char8_t>);
+  static_assert(!Valid_integer<char16_t>);
+  static_assert(!Valid_integer<char32_t>);
+}
 
 TEST(Integer, value_type) {
   using Int32 = Integer<std::int32_t, Tag>;

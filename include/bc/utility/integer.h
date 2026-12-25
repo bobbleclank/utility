@@ -10,7 +10,17 @@
 
 namespace bc::utility {
 
-template <std::integral Value, typename Tag>
+namespace detail {
+
+template <typename T>
+concept Integer_value =
+    std::integral<T> && !std::same_as<T, bool> && !std::same_as<T, char> &&
+    !std::same_as<T, wchar_t> && !std::same_as<T, char8_t> &&
+    !std::same_as<T, char16_t> && !std::same_as<T, char32_t>;
+
+} // namespace detail
+
+template <detail::Integer_value Value, typename Tag>
 class Integer {
 public:
   using Value_type = Value;
@@ -112,7 +122,7 @@ private:
 
 } // namespace bc::utility
 
-template <std::integral Value, typename Tag>
+template <bc::utility::detail::Integer_value Value, typename Tag>
 struct std::formatter<bc::utility::Integer<Value, Tag>>
     : std::formatter<Value> {
   template <typename Format_context>
@@ -122,7 +132,7 @@ struct std::formatter<bc::utility::Integer<Value, Tag>>
   }
 };
 
-template <std::integral Value, typename Tag>
+template <bc::utility::detail::Integer_value Value, typename Tag>
 struct std::hash<bc::utility::Integer<Value, Tag>> {
   std::size_t operator()(bc::utility::Integer<Value, Tag> i) const noexcept {
     return std::hash<Value>()(i.value());
