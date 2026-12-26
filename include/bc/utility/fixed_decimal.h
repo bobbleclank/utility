@@ -1,12 +1,50 @@
 #ifndef INCLUDE_BC_UTILITY_FIXED_DECIMAL_H
 #define INCLUDE_BC_UTILITY_FIXED_DECIMAL_H
 
+#include <array>
 #include <compare>
 #include <concepts>
 #include <cstddef>
+#include <format>
 #include <limits>
+#include <string_view>
+#include <type_traits>
 
 namespace bc::utility {
+
+namespace detail {
+
+template <std::unsigned_integral Unsigned_value>
+struct Parts {
+  bool negative = false;
+  Unsigned_value whole = 0;
+  Unsigned_value fraction = 0;
+};
+
+template <std::size_t decimals, std::integral Value>
+Parts<std::make_unsigned_t<Value>> split(Value value) {
+  using Unsigned_value = std::make_unsigned_t<Value>;
+
+  const bool negative = value < 0;
+  const auto unsigned_value = static_cast<Unsigned_value>(value);
+  const auto magnitude = negative
+                             ? static_cast<Unsigned_value>(0 - unsigned_value)
+                             : unsigned_value;
+
+  constexpr auto scale = [] {
+    constexpr Unsigned_value base = 10;
+    Unsigned_value ret = 1;
+    for (std::size_t i = 0; i != decimals; ++i)
+      ret *= base;
+    return ret;
+  }();
+
+  const Unsigned_value whole = magnitude / scale;
+  const Unsigned_value fraction = magnitude % scale;
+  return {.negative = negative, .whole = whole, .fraction = fraction};
+}
+
+} // namespace detail
 
 template <std::integral Value, std::size_t decimals, typename Tag>
   requires(decimals > 0 && decimals <= std::numeric_limits<Value>::digits10)
@@ -61,5 +99,24 @@ private:
 };
 
 } // namespace bc::utility
+
+template <std::integral Value, std::size_t decimals, typename Tag>
+struct std::formatter<bc::utility::Fixed_decimal<Value, decimals, Tag>>
+    : std::formatter<std::string_view> {
+  template <typename Format_context>
+  typename Format_context::iterator
+  format(bc::utility::Fixed_decimal<Value, decimals, Tag> d,
+         Format_context& ctx) const {
+    constexpr std::size_t max_length = std::numeric_limits<Value>::digits10 + 3;
+    std::array<char, max_length> buffer = {};
+    const auto [negative, whole, fraction] =
+        bc::utility::detail::split<decimals>(d.value());
+    const char* end =
+        std::format_to(buffer.data(), "{}{}.{:0{}}", negative ? "-" : "", whole,
+                       fraction, decimals);
+    return std::formatter<std::string_view>::format(
+        std::string_view(buffer.data(), end), ctx);
+  }
+};
 
 #endif

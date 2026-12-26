@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <limits>
 #include <type_traits>
 
@@ -346,4 +347,97 @@ TYPED_TEST(Fixed_decimal_test, comparison_operators) {
 
   static_assert(TypeParam(1) == TypeParam(1));
   static_assert(TypeParam(1) < TypeParam(2));
+}
+
+TEST(Fixed_decimal, formatter) {
+  using Decimal32 = Fixed_decimal<std::int32_t, 2, Tag>;
+
+  ASSERT_EQ(std::format("{}", Decimal32(12345)), "123.45");
+  ASSERT_EQ(std::format("{}", Decimal32(300)), "3.00");
+  ASSERT_EQ(std::format("{}", Decimal32(5)), "0.05");
+  ASSERT_EQ(std::format("{}", Decimal32(0)), "0.00");
+  ASSERT_EQ(std::format("{}", Decimal32(-12345)), "-123.45");
+  ASSERT_EQ(std::format("{}", Decimal32(-5)), "-0.05");
+  ASSERT_EQ(std::format("{:8}", Decimal32(12345)), "123.45  ");
+  ASSERT_EQ(std::format("{:>8}", Decimal32(12345)), "  123.45");
+}
+
+TEST(Fixed_decimal, formatter_8_bit) {
+  {
+    using Decimal8 = Fixed_decimal<std::int8_t, 1, Tag>;
+    constexpr auto min = std::numeric_limits<Decimal8::Value_type>::min();
+    ASSERT_EQ(std::format("{}", Decimal8(min)), "-12.8");
+  }
+  {
+    using Decimal8 = Fixed_decimal<std::int8_t, 2, Tag>;
+    constexpr auto max = std::numeric_limits<Decimal8::Value_type>::max();
+    ASSERT_EQ(std::format("{}", Decimal8(max)), "1.27");
+  }
+  {
+    using UDecimal8 = Fixed_decimal<std::uint8_t, 2, Tag>;
+    constexpr auto max = std::numeric_limits<UDecimal8::Value_type>::max();
+    ASSERT_EQ(std::format("{}", UDecimal8(max)), "2.55");
+  }
+  {
+    using Decimal8 = Fixed_decimal<std::int8_t, 2, Tag>;
+    ASSERT_EQ(std::format("{}", Decimal8(65)), "0.65");
+  }
+  {
+    using UDecimal8 = Fixed_decimal<std::uint8_t, 2, Tag>;
+    ASSERT_EQ(std::format("{}", UDecimal8(65)), "0.65");
+  }
+}
+
+TEST(Fixed_decimal, formatter_16_bit) {
+  {
+    using Decimal16 = Fixed_decimal<std::int16_t, 1, Tag>;
+    constexpr auto min = std::numeric_limits<Decimal16::Value_type>::min();
+    ASSERT_EQ(std::format("{}", Decimal16(min)), "-3276.8");
+  }
+  {
+    using Decimal16 = Fixed_decimal<std::int16_t, 4, Tag>;
+    constexpr auto max = std::numeric_limits<Decimal16::Value_type>::max();
+    ASSERT_EQ(std::format("{}", Decimal16(max)), "3.2767");
+  }
+  {
+    using UDecimal16 = Fixed_decimal<std::uint16_t, 4, Tag>;
+    constexpr auto max = std::numeric_limits<UDecimal16::Value_type>::max();
+    ASSERT_EQ(std::format("{}", UDecimal16(max)), "6.5535");
+  }
+}
+
+TEST(Fixed_decimal, formatter_32_bit) {
+  {
+    using Decimal32 = Fixed_decimal<std::int32_t, 1, Tag>;
+    constexpr auto min = std::numeric_limits<Decimal32::Value_type>::min();
+    ASSERT_EQ(std::format("{}", Decimal32(min)), "-214748364.8");
+  }
+  {
+    using Decimal32 = Fixed_decimal<std::int32_t, 9, Tag>;
+    constexpr auto max = std::numeric_limits<Decimal32::Value_type>::max();
+    ASSERT_EQ(std::format("{}", Decimal32(max)), "2.147483647");
+  }
+  {
+    using UDecimal32 = Fixed_decimal<std::uint32_t, 9, Tag>;
+    constexpr auto max = std::numeric_limits<UDecimal32::Value_type>::max();
+    ASSERT_EQ(std::format("{}", UDecimal32(max)), "4.294967295");
+  }
+}
+
+TEST(Fixed_decimal, formatter_64_bit) {
+  {
+    using Decimal64 = Fixed_decimal<std::int64_t, 1, Tag>;
+    constexpr auto min = std::numeric_limits<Decimal64::Value_type>::min();
+    ASSERT_EQ(std::format("{}", Decimal64(min)), "-922337203685477580.8");
+  }
+  {
+    using Decimal64 = Fixed_decimal<std::int64_t, 18, Tag>;
+    constexpr auto max = std::numeric_limits<Decimal64::Value_type>::max();
+    ASSERT_EQ(std::format("{}", Decimal64(max)), "9.223372036854775807");
+  }
+  {
+    using UDecimal64 = Fixed_decimal<std::uint64_t, 19, Tag>;
+    constexpr auto max = std::numeric_limits<UDecimal64::Value_type>::max();
+    ASSERT_EQ(std::format("{}", UDecimal64(max)), "1.8446744073709551615");
+  }
 }
