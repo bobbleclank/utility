@@ -6,7 +6,9 @@
 #include <concepts>
 #include <cstddef>
 #include <format>
+#include <iosfwd>
 #include <limits>
+#include <string> // IWYU pragma: keep
 #include <string_view>
 #include <type_traits>
 
@@ -93,6 +95,10 @@ public:
 
   friend std::strong_ordering operator<=>(Fixed_decimal,
                                           Fixed_decimal) = default;
+
+  friend std::ostream& operator<<(std::ostream& os, Fixed_decimal rhs) {
+    return os << std::format("{}", rhs);
+  }
 
 private:
   Value_type value_ = 0;

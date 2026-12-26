@@ -3,7 +3,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <format>
+#include <iomanip>
 #include <limits>
+#include <sstream>
 #include <type_traits>
 
 #include <gtest/gtest.h>
@@ -347,6 +349,39 @@ TYPED_TEST(Fixed_decimal_test, comparison_operators) {
 
   static_assert(TypeParam(1) == TypeParam(1));
   static_assert(TypeParam(1) < TypeParam(2));
+}
+
+TEST(Fixed_decimal, stream_insertion_operator) {
+  using Decimal32 = Fixed_decimal<std::int32_t, 2, Tag>;
+
+  {
+    std::ostringstream oss;
+    oss << Decimal32(12345);
+    ASSERT_EQ(oss.str(), "123.45");
+  }
+  {
+    std::ostringstream oss;
+    oss << Decimal32(-12345);
+    ASSERT_EQ(oss.str(), "-123.45");
+  }
+  {
+    std::ostringstream oss;
+    oss << std::setw(8) << Decimal32(12345);
+    ASSERT_EQ(oss.str(), "  123.45");
+  }
+}
+
+TEST(Fixed_decimal, stream_insertion_operator_8_bit) {
+  {
+    std::ostringstream oss;
+    oss << Fixed_decimal<std::int8_t, 2, Tag>(65);
+    ASSERT_EQ(oss.str(), "0.65");
+  }
+  {
+    std::ostringstream oss;
+    oss << Fixed_decimal<std::uint8_t, 2, Tag>(65);
+    ASSERT_EQ(oss.str(), "0.65");
+  }
 }
 
 TEST(Fixed_decimal, formatter) {
