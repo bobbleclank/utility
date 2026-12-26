@@ -82,6 +82,26 @@ public:
     return *this;
   }
 
+  constexpr Fixed_decimal& operator*=(Value_type rhs) {
+    value_ *= rhs;
+    return *this;
+  }
+
+  constexpr Fixed_decimal& operator/=(Value_type rhs) {
+    value_ /= rhs;
+    return *this;
+  }
+
+  constexpr Fixed_decimal& operator%=(Value_type rhs) {
+    value_ %= rhs;
+    return *this;
+  }
+
+  constexpr Fixed_decimal& operator%=(Fixed_decimal rhs) {
+    value_ %= rhs.value_;
+    return *this;
+  }
+
   friend constexpr Fixed_decimal operator+(Fixed_decimal lhs,
                                            Fixed_decimal rhs) {
     lhs += rhs;

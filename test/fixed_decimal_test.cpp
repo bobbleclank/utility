@@ -260,6 +260,188 @@ TYPED_TEST(Fixed_decimal_signed_test, subtraction_assignment_operator) {
   ASSERT_EQ(d.value(), Value_type{-2});
 }
 
+TYPED_TEST(Fixed_decimal_test, multiplication_assignment_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam d(3);
+    d *= 2;
+    ASSERT_EQ(d.value(), Value_type{6});
+  }
+  {
+    TypeParam d(3);
+    d *= 1;
+    ASSERT_EQ(d.value(), Value_type{3});
+  }
+  {
+    TypeParam d(3);
+    d *= 0;
+    ASSERT_EQ(d.value(), Value_type{0});
+  }
+  {
+    TypeParam d(1);
+    ASSERT_EQ(&(d *= 1), &d);
+  }
+
+  static_assert([] {
+    TypeParam d(3);
+    d *= 2;
+    return d.value();
+  }() == Value_type{6});
+}
+
+TYPED_TEST(Fixed_decimal_signed_test, multiplication_assignment_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam d(3);
+    d *= -2;
+    ASSERT_EQ(d.value(), Value_type{-6});
+  }
+  {
+    TypeParam d(-3);
+    d *= 2;
+    ASSERT_EQ(d.value(), Value_type{-6});
+  }
+}
+
+TYPED_TEST(Fixed_decimal_test, division_assignment_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam d(6);
+    d /= 2;
+    ASSERT_EQ(d.value(), Value_type{3});
+  }
+  {
+    TypeParam d(7);
+    d /= 2;
+    ASSERT_EQ(d.value(), Value_type{3});
+  }
+  {
+    TypeParam d(3);
+    d /= 1;
+    ASSERT_EQ(d.value(), Value_type{3});
+  }
+  {
+    TypeParam d(0);
+    d /= 2;
+    ASSERT_EQ(d.value(), Value_type{0});
+  }
+  {
+    TypeParam d(1);
+    ASSERT_EQ(&(d /= 1), &d);
+  }
+
+  static_assert([] {
+    TypeParam d(6);
+    d /= 2;
+    return d.value();
+  }() == Value_type{3});
+}
+
+TYPED_TEST(Fixed_decimal_signed_test, division_assignment_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam d(7);
+    d /= -2;
+    ASSERT_EQ(d.value(), Value_type{-3});
+  }
+  {
+    TypeParam d(-7);
+    d /= 2;
+    ASSERT_EQ(d.value(), Value_type{-3});
+  }
+}
+
+TYPED_TEST(Fixed_decimal_test, remainder_assignment_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam d(6);
+    d %= 2;
+    ASSERT_EQ(d.value(), Value_type{0});
+  }
+  {
+    TypeParam d(7);
+    d %= 2;
+    ASSERT_EQ(d.value(), Value_type{1});
+  }
+  {
+    TypeParam d(0);
+    d %= 2;
+    ASSERT_EQ(d.value(), Value_type{0});
+  }
+  {
+    TypeParam d(1);
+    ASSERT_EQ(&(d %= 1), &d);
+  }
+
+  {
+    TypeParam d(6);
+    d %= TypeParam(2);
+    ASSERT_EQ(d.value(), Value_type{0});
+  }
+  {
+    TypeParam d(7);
+    d %= TypeParam(2);
+    ASSERT_EQ(d.value(), Value_type{1});
+  }
+  {
+    TypeParam d(0);
+    d %= TypeParam(2);
+    ASSERT_EQ(d.value(), Value_type{0});
+  }
+  {
+    TypeParam d(3);
+    d %= d;
+    ASSERT_EQ(d.value(), Value_type{0});
+  }
+  {
+    TypeParam d(1);
+    ASSERT_EQ(&(d %= TypeParam(1)), &d);
+  }
+
+  static_assert([] {
+    TypeParam d(7);
+    d %= 2;
+    return d.value();
+  }() == Value_type{1});
+
+  static_assert([] {
+    TypeParam d(7);
+    d %= TypeParam(2);
+    return d.value();
+  }() == Value_type{1});
+}
+
+TYPED_TEST(Fixed_decimal_signed_test, remainder_assignment_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam d(7);
+    d %= -2;
+    ASSERT_EQ(d.value(), Value_type{1});
+  }
+  {
+    TypeParam d(-7);
+    d %= 2;
+    ASSERT_EQ(d.value(), Value_type{-1});
+  }
+
+  {
+    TypeParam d(7);
+    d %= TypeParam(-2);
+    ASSERT_EQ(d.value(), Value_type{1});
+  }
+  {
+    TypeParam d(-7);
+    d %= TypeParam(2);
+    ASSERT_EQ(d.value(), Value_type{-1});
+  }
+}
+
 TYPED_TEST(Fixed_decimal_test, addition_operator) {
   using Value_type = typename TypeParam::Value_type;
 
