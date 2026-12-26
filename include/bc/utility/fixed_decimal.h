@@ -114,6 +114,36 @@ public:
     return lhs;
   }
 
+  friend constexpr Fixed_decimal operator*(Fixed_decimal lhs, Value_type rhs) {
+    lhs *= rhs;
+    return lhs;
+  }
+
+  friend constexpr Fixed_decimal operator*(Value_type lhs, Fixed_decimal rhs) {
+    rhs *= lhs;
+    return rhs;
+  }
+
+  friend constexpr Fixed_decimal operator/(Fixed_decimal lhs, Value_type rhs) {
+    lhs /= rhs;
+    return lhs;
+  }
+
+  friend constexpr Value_type operator/(Fixed_decimal lhs, Fixed_decimal rhs) {
+    return lhs.value_ / rhs.value_;
+  }
+
+  friend constexpr Fixed_decimal operator%(Fixed_decimal lhs, Value_type rhs) {
+    lhs %= rhs;
+    return lhs;
+  }
+
+  friend constexpr Fixed_decimal operator%(Fixed_decimal lhs,
+                                           Fixed_decimal rhs) {
+    lhs %= rhs;
+    return lhs;
+  }
+
   friend std::strong_ordering operator<=>(Fixed_decimal,
                                           Fixed_decimal) = default;
 
