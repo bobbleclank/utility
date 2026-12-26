@@ -32,6 +32,18 @@ public:
     return *this;
   }
 
+  friend constexpr Fixed_decimal operator+(Fixed_decimal lhs,
+                                           Fixed_decimal rhs) {
+    lhs += rhs;
+    return lhs;
+  }
+
+  friend constexpr Fixed_decimal operator-(Fixed_decimal lhs,
+                                           Fixed_decimal rhs) {
+    lhs -= rhs;
+    return lhs;
+  }
+
   friend std::strong_ordering operator<=>(Fixed_decimal,
                                           Fixed_decimal) = default;
 
