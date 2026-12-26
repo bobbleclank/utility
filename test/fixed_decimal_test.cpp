@@ -145,6 +145,48 @@ TYPED_TEST(Fixed_decimal_signed_test, value_constructor) {
   }
 }
 
+TYPED_TEST(Fixed_decimal_test, unary_plus_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam d(1);
+    ASSERT_EQ((+d).value(), Value_type{1});
+  }
+  {
+    TypeParam d(0);
+    ASSERT_EQ((+d).value(), Value_type{0});
+  }
+  {
+    TypeParam d(1);
+    static_assert(std::is_same_v<decltype(+d), TypeParam>);
+  }
+
+  static_assert((+TypeParam(1)).value() == Value_type{1});
+}
+
+TYPED_TEST(Fixed_decimal_signed_test, unary_minus_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam d(1);
+    ASSERT_EQ((-d).value(), Value_type{-1});
+  }
+  {
+    TypeParam d(-1);
+    ASSERT_EQ((-d).value(), Value_type{1});
+  }
+  {
+    TypeParam d(0);
+    ASSERT_EQ((-d).value(), Value_type{0});
+  }
+  {
+    TypeParam d(1);
+    static_assert(std::is_same_v<decltype(-d), TypeParam>);
+  }
+
+  static_assert((-TypeParam(1)).value() == Value_type{-1});
+}
+
 TYPED_TEST(Fixed_decimal_test, addition_assignment_operator) {
   using Value_type = typename TypeParam::Value_type;
 

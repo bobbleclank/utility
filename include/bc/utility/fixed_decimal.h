@@ -22,6 +22,15 @@ public:
 
   constexpr Value_type value() const { return value_; }
 
+  constexpr Fixed_decimal operator+() const { return *this; }
+
+  constexpr Fixed_decimal operator-() const
+    requires std::signed_integral<Value_type>
+  {
+    // Negation promotes types narrower than int
+    return Fixed_decimal(static_cast<Value_type>(-value_));
+  }
+
   constexpr Fixed_decimal& operator+=(Fixed_decimal rhs) {
     value_ += rhs.value_;
     return *this;
