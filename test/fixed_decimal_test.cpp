@@ -1,5 +1,8 @@
 #include "bc/utility/fixed_decimal.h"
 
+#include "operator_concepts.h"
+
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <format>
@@ -13,10 +16,12 @@
 #include <gtest/gtest.h>
 
 using namespace bc::utility;
+using namespace bc::utility::test;
 
 namespace {
 
 struct Tag {};
+struct Other_tag {};
 
 template <typename T>
 class Fixed_decimal_test : public testing::Test {};
@@ -166,6 +171,20 @@ TYPED_TEST(Fixed_decimal_signed_test, value_constructor) {
     TypeParam d(-1);
     ASSERT_EQ(d.value(), Value_type{-1});
   }
+}
+
+TYPED_TEST(Fixed_decimal_test, conversions) {
+  using Value_type = typename TypeParam::Value_type;
+  constexpr auto decimal_digits = TypeParam::decimal_digits;
+  using Other = Fixed_decimal<Value_type, decimal_digits, Other_tag>;
+  using Other_decimals = Fixed_decimal<Value_type, decimal_digits + 1, Tag>;
+
+  static_assert(std::is_constructible_v<TypeParam, Value_type>);
+  static_assert(!std::is_convertible_v<Value_type, TypeParam>);
+  static_assert(!std::is_convertible_v<TypeParam, Value_type>);
+  static_assert(!std::is_constructible_v<TypeParam, Other>);
+  static_assert(!std::is_constructible_v<TypeParam, Other_decimals>);
+  static_assert(!std::is_constructible_v<Other_decimals, TypeParam>);
 }
 
 TYPED_TEST(Fixed_decimal_test, unary_plus_operator) {
@@ -773,6 +792,85 @@ TYPED_TEST(Fixed_decimal_test, comparison_operators) {
 
   static_assert(TypeParam(1) == TypeParam(1));
   static_assert(TypeParam(1) < TypeParam(2));
+}
+
+TYPED_TEST(Fixed_decimal_test, operand_types) {
+  using Value_type = typename TypeParam::Value_type;
+  constexpr auto decimal_digits = TypeParam::decimal_digits;
+  using Other = Fixed_decimal<Value_type, decimal_digits, Other_tag>;
+  using Other_decimals = Fixed_decimal<Value_type, decimal_digits + 1, Tag>;
+
+  static_assert(Unary_plus_operator<TypeParam>);
+
+  static_assert(Unary_minus_operator<TypeParam> ==
+                std::signed_integral<Value_type>);
+
+  static_assert(Addition_assignment_operator<TypeParam, TypeParam>);
+  static_assert(!Addition_assignment_operator<TypeParam, Value_type>);
+  static_assert(!Addition_assignment_operator<TypeParam, Other>);
+  static_assert(!Addition_assignment_operator<TypeParam, Other_decimals>);
+
+  static_assert(Subtraction_assignment_operator<TypeParam, TypeParam>);
+  static_assert(!Subtraction_assignment_operator<TypeParam, Value_type>);
+  static_assert(!Subtraction_assignment_operator<TypeParam, Other>);
+  static_assert(!Subtraction_assignment_operator<TypeParam, Other_decimals>);
+
+  static_assert(Multiplication_assignment_operator<TypeParam, Value_type>);
+  static_assert(!Multiplication_assignment_operator<TypeParam, TypeParam>);
+  static_assert(!Multiplication_assignment_operator<TypeParam, Other>);
+  static_assert(!Multiplication_assignment_operator<TypeParam, Other_decimals>);
+
+  static_assert(Division_assignment_operator<TypeParam, Value_type>);
+  static_assert(!Division_assignment_operator<TypeParam, TypeParam>);
+  static_assert(!Division_assignment_operator<TypeParam, Other>);
+  static_assert(!Division_assignment_operator<TypeParam, Other_decimals>);
+
+  static_assert(Remainder_assignment_operator<TypeParam, Value_type>);
+  static_assert(Remainder_assignment_operator<TypeParam, TypeParam>);
+  static_assert(!Remainder_assignment_operator<TypeParam, Other>);
+  static_assert(!Remainder_assignment_operator<TypeParam, Other_decimals>);
+
+  static_assert(Addition_operator<TypeParam, TypeParam>);
+  static_assert(!Addition_operator<TypeParam, Value_type>);
+  static_assert(!Addition_operator<Value_type, TypeParam>);
+  static_assert(!Addition_operator<TypeParam, Other>);
+  static_assert(!Addition_operator<TypeParam, Other_decimals>);
+
+  static_assert(Subtraction_operator<TypeParam, TypeParam>);
+  static_assert(!Subtraction_operator<TypeParam, Value_type>);
+  static_assert(!Subtraction_operator<Value_type, TypeParam>);
+  static_assert(!Subtraction_operator<TypeParam, Other>);
+  static_assert(!Subtraction_operator<TypeParam, Other_decimals>);
+
+  static_assert(Multiplication_operator<TypeParam, Value_type>);
+  static_assert(Multiplication_operator<Value_type, TypeParam>);
+  static_assert(!Multiplication_operator<TypeParam, TypeParam>);
+  static_assert(!Multiplication_operator<TypeParam, Other>);
+  static_assert(!Multiplication_operator<TypeParam, Other_decimals>);
+
+  static_assert(Division_operator<TypeParam, Value_type>);
+  static_assert(Division_operator<TypeParam, TypeParam>);
+  static_assert(!Division_operator<Value_type, TypeParam>);
+  static_assert(!Division_operator<TypeParam, Other>);
+  static_assert(!Division_operator<TypeParam, Other_decimals>);
+
+  static_assert(Remainder_operator<TypeParam, Value_type>);
+  static_assert(Remainder_operator<TypeParam, TypeParam>);
+  static_assert(!Remainder_operator<Value_type, TypeParam>);
+  static_assert(!Remainder_operator<TypeParam, Other>);
+  static_assert(!Remainder_operator<TypeParam, Other_decimals>);
+
+  static_assert(Equality_operator<TypeParam, TypeParam>);
+  static_assert(!Equality_operator<TypeParam, Value_type>);
+  static_assert(!Equality_operator<Value_type, TypeParam>);
+  static_assert(!Equality_operator<TypeParam, Other>);
+  static_assert(!Equality_operator<TypeParam, Other_decimals>);
+
+  static_assert(Three_way_comparison_operator<TypeParam, TypeParam>);
+  static_assert(!Three_way_comparison_operator<TypeParam, Value_type>);
+  static_assert(!Three_way_comparison_operator<Value_type, TypeParam>);
+  static_assert(!Three_way_comparison_operator<TypeParam, Other>);
+  static_assert(!Three_way_comparison_operator<TypeParam, Other_decimals>);
 }
 
 TEST(Fixed_decimal, stream_insertion_operator) {
