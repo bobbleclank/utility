@@ -3,10 +3,12 @@
 #include <cstddef>
 #include <cstdint>
 #include <format>
+#include <functional>
 #include <iomanip>
 #include <limits>
 #include <sstream>
 #include <type_traits>
+#include <unordered_set>
 
 #include <gtest/gtest.h>
 
@@ -474,5 +476,20 @@ TEST(Fixed_decimal, formatter_64_bit) {
     using UDecimal64 = Fixed_decimal<std::uint64_t, 19, Tag>;
     constexpr auto max = std::numeric_limits<UDecimal64::Value_type>::max();
     ASSERT_EQ(std::format("{}", UDecimal64(max)), "1.8446744073709551615");
+  }
+}
+
+TYPED_TEST(Fixed_decimal_test, hash) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    ASSERT_EQ(std::hash<TypeParam>()(TypeParam(1)),
+              std::hash<Value_type>()(Value_type{1}));
+  }
+  {
+    std::unordered_set<TypeParam> s;
+    s.insert(TypeParam(1));
+    ASSERT_NE(s.find(TypeParam(1)), s.end());
+    ASSERT_EQ(s.find(TypeParam(2)), s.end());
   }
 }

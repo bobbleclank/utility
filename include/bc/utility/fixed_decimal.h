@@ -6,6 +6,7 @@
 #include <concepts>
 #include <cstddef>
 #include <format>
+#include <functional>
 #include <iosfwd>
 #include <limits>
 #include <string> // IWYU pragma: keep
@@ -122,6 +123,14 @@ struct std::formatter<bc::utility::Fixed_decimal<Value, decimals, Tag>>
                        fraction, decimals);
     return std::formatter<std::string_view>::format(
         std::string_view(buffer.data(), end), ctx);
+  }
+};
+
+template <std::integral Value, std::size_t decimals, typename Tag>
+struct std::hash<bc::utility::Fixed_decimal<Value, decimals, Tag>> {
+  std::size_t operator()(
+      bc::utility::Fixed_decimal<Value, decimals, Tag> d) const noexcept {
+    return std::hash<Value>()(d.value());
   }
 };
 
