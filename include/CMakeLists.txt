@@ -5,6 +5,7 @@ target_sources(bcutility
     FILES
       bc/utility/fixed_decimal.h
       bc/utility/integer.h
+      bc/utility/padded_string.h
 )
 target_compile_features(bcutility
   INTERFACE

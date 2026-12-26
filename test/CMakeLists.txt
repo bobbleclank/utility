@@ -5,6 +5,7 @@ target_sources(test_bcutility
   PRIVATE
     fixed_decimal_test.cpp
     integer_test.cpp
+    padded_string_test.cpp
   PRIVATE
     FILE_SET HEADERS
     FILES

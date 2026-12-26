@@ -1,0 +1,51 @@
+#ifndef INCLUDE_BC_UTILITY_PADDED_STRING_H
+#define INCLUDE_BC_UTILITY_PADDED_STRING_H
+
+#include <algorithm>
+#include <array>
+#include <compare>
+#include <cstddef>
+#include <cstdlib>
+#include <string_view>
+
+namespace bc::utility {
+
+template <std::size_t length, char pad, typename Tag>
+  requires(length > 0)
+class Padded_string {
+public:
+  static constexpr char pad_char = pad;
+
+  constexpr Padded_string() { data_.fill(pad); }
+
+  constexpr explicit Padded_string(std::string_view sv) {
+    if (sv.size() > length)
+      std::abort();
+    const auto end = std::copy(sv.begin(), sv.end(), data_.begin());
+    std::fill(end, data_.end(), pad);
+  }
+
+  constexpr std::string_view view() const {
+    return std::string_view(data_.data(), size());
+  }
+
+  constexpr std::size_t size() const {
+    const std::string_view all(data_.data(), data_.size());
+    const auto last = all.find_last_not_of(pad);
+    return last == std::string_view::npos ? 0 : last + 1;
+  }
+
+  static constexpr std::size_t max_size() { return length; }
+
+  constexpr bool empty() const { return size() == 0; }
+
+  friend std::strong_ordering operator<=>(const Padded_string&,
+                                          const Padded_string&) = default;
+
+private:
+  std::array<char, length> data_;
+};
+
+} // namespace bc::utility
+
+#endif
