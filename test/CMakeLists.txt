@@ -5,6 +5,10 @@ target_sources(test_bcutility
   PRIVATE
     fixed_decimal_test.cpp
     integer_test.cpp
+  PRIVATE
+    FILE_SET HEADERS
+    FILES
+      operator_concepts.h
 )
 target_link_libraries(test_bcutility
   PRIVATE
