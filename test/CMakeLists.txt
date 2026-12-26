@@ -3,6 +3,7 @@ FetchContent_MakeAvailable(googletest)
 add_executable(test_bcutility)
 target_sources(test_bcutility
   PRIVATE
+    fixed_decimal_test.cpp
     integer_test.cpp
 )
 target_link_libraries(test_bcutility

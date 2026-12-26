@@ -1,0 +1,34 @@
+#ifndef INCLUDE_BC_UTILITY_FIXED_DECIMAL_H
+#define INCLUDE_BC_UTILITY_FIXED_DECIMAL_H
+
+#include <compare>
+#include <concepts>
+#include <cstddef>
+#include <limits>
+
+namespace bc::utility {
+
+template <std::integral Value, std::size_t decimals, typename Tag>
+  requires(decimals > 0 && decimals <= std::numeric_limits<Value>::digits10)
+class Fixed_decimal {
+public:
+  using Value_type = Value;
+
+  static constexpr std::size_t decimal_digits = decimals;
+
+  Fixed_decimal() = default;
+
+  constexpr explicit Fixed_decimal(Value_type value) : value_(value) {}
+
+  constexpr Value_type value() const { return value_; }
+
+  friend std::strong_ordering operator<=>(Fixed_decimal,
+                                          Fixed_decimal) = default;
+
+private:
+  Value_type value_ = 0;
+};
+
+} // namespace bc::utility
+
+#endif

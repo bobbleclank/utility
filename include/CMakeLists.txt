@@ -3,6 +3,7 @@ target_sources(bcutility
   INTERFACE
     FILE_SET HEADERS
     FILES
+      bc/utility/fixed_decimal.h
       bc/utility/integer.h
 )
 target_compile_features(bcutility
