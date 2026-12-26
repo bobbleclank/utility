@@ -145,6 +145,74 @@ TYPED_TEST(Fixed_decimal_signed_test, value_constructor) {
   }
 }
 
+TYPED_TEST(Fixed_decimal_test, addition_assignment_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam d(1);
+    d += TypeParam(2);
+    ASSERT_EQ(d.value(), Value_type{3});
+  }
+  {
+    TypeParam d(2);
+    d += TypeParam(0);
+    ASSERT_EQ(d.value(), Value_type{2});
+  }
+  {
+    TypeParam d(1);
+    d += d;
+    ASSERT_EQ(d.value(), Value_type{2});
+  }
+  {
+    TypeParam d(1);
+    ASSERT_EQ(&(d += TypeParam(1)), &d);
+  }
+
+  static_assert([] {
+    TypeParam d(1);
+    d += TypeParam(2);
+    return d.value();
+  }() == Value_type{3});
+}
+
+TYPED_TEST(Fixed_decimal_test, subtraction_assignment_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  {
+    TypeParam d(3);
+    d -= TypeParam(2);
+    ASSERT_EQ(d.value(), Value_type{1});
+  }
+  {
+    TypeParam d(2);
+    d -= TypeParam(0);
+    ASSERT_EQ(d.value(), Value_type{2});
+  }
+  {
+    TypeParam d(1);
+    d -= d;
+    ASSERT_EQ(d.value(), Value_type{0});
+  }
+  {
+    TypeParam d(1);
+    ASSERT_EQ(&(d -= TypeParam(1)), &d);
+  }
+
+  static_assert([] {
+    TypeParam d(3);
+    d -= TypeParam(2);
+    return d.value();
+  }() == Value_type{1});
+}
+
+TYPED_TEST(Fixed_decimal_signed_test, subtraction_assignment_operator) {
+  using Value_type = typename TypeParam::Value_type;
+
+  TypeParam d(1);
+  d -= TypeParam(3);
+  ASSERT_EQ(d.value(), Value_type{-2});
+}
+
 TYPED_TEST(Fixed_decimal_test, comparison_operators) {
   TypeParam low(1);
   TypeParam high(2);

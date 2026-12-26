@@ -22,6 +22,16 @@ public:
 
   constexpr Value_type value() const { return value_; }
 
+  constexpr Fixed_decimal& operator+=(Fixed_decimal rhs) {
+    value_ += rhs.value_;
+    return *this;
+  }
+
+  constexpr Fixed_decimal& operator-=(Fixed_decimal rhs) {
+    value_ -= rhs.value_;
+    return *this;
+  }
+
   friend std::strong_ordering operator<=>(Fixed_decimal,
                                           Fixed_decimal) = default;
 
