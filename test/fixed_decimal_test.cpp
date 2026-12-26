@@ -44,6 +44,24 @@ concept Valid_fixed_decimal =
 
 } // namespace
 
+TEST(Fixed_decimal, value_constraint) {
+  static_assert(Valid_fixed_decimal<std::int8_t, 1>);
+  static_assert(Valid_fixed_decimal<std::uint8_t, 1>);
+  static_assert(Valid_fixed_decimal<std::int16_t, 1>);
+  static_assert(Valid_fixed_decimal<std::uint16_t, 1>);
+  static_assert(Valid_fixed_decimal<std::int32_t, 1>);
+  static_assert(Valid_fixed_decimal<std::uint32_t, 1>);
+  static_assert(Valid_fixed_decimal<std::int64_t, 1>);
+  static_assert(Valid_fixed_decimal<std::uint64_t, 1>);
+
+  static_assert(!Valid_fixed_decimal<bool, 1>);
+  static_assert(!Valid_fixed_decimal<char, 1>);
+  static_assert(!Valid_fixed_decimal<wchar_t, 1>);
+  static_assert(!Valid_fixed_decimal<char8_t, 1>);
+  static_assert(!Valid_fixed_decimal<char16_t, 1>);
+  static_assert(!Valid_fixed_decimal<char32_t, 1>);
+}
+
 TEST(Fixed_decimal, decimals_constraint) {
   static_assert(Valid_fixed_decimal<std::int8_t, 1>);
   static_assert(Valid_fixed_decimal<std::uint8_t, 1>);

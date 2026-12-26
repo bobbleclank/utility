@@ -17,6 +17,12 @@ namespace bc::utility {
 
 namespace detail {
 
+template <typename T>
+concept Fixed_decimal_value =
+    std::integral<T> && !std::same_as<T, bool> && !std::same_as<T, char> &&
+    !std::same_as<T, wchar_t> && !std::same_as<T, char8_t> &&
+    !std::same_as<T, char16_t> && !std::same_as<T, char32_t>;
+
 template <std::unsigned_integral Unsigned_value>
 struct Parts {
   bool negative = false;
@@ -49,7 +55,7 @@ Parts<std::make_unsigned_t<Value>> split(Value value) {
 
 } // namespace detail
 
-template <std::integral Value, std::size_t decimals, typename Tag>
+template <detail::Fixed_decimal_value Value, std::size_t decimals, typename Tag>
   requires(decimals > 0 && decimals <= std::numeric_limits<Value>::digits10)
 class Fixed_decimal {
 public:
@@ -157,7 +163,8 @@ private:
 
 } // namespace bc::utility
 
-template <std::integral Value, std::size_t decimals, typename Tag>
+template <bc::utility::detail::Fixed_decimal_value Value, std::size_t decimals,
+          typename Tag>
 struct std::formatter<bc::utility::Fixed_decimal<Value, decimals, Tag>>
     : std::formatter<std::string_view> {
   template <typename Format_context>
@@ -176,7 +183,8 @@ struct std::formatter<bc::utility::Fixed_decimal<Value, decimals, Tag>>
   }
 };
 
-template <std::integral Value, std::size_t decimals, typename Tag>
+template <bc::utility::detail::Fixed_decimal_value Value, std::size_t decimals,
+          typename Tag>
 struct std::hash<bc::utility::Fixed_decimal<Value, decimals, Tag>> {
   std::size_t operator()(
       bc::utility::Fixed_decimal<Value, decimals, Tag> d) const noexcept {
