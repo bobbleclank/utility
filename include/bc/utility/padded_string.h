@@ -6,6 +6,7 @@
 #include <compare>
 #include <cstddef>
 #include <cstdlib>
+#include <span>
 #include <string_view>
 
 namespace bc::utility {
@@ -27,6 +28,10 @@ public:
 
   constexpr std::string_view view() const {
     return std::string_view(data_.data(), size());
+  }
+
+  constexpr std::span<const char, length> bytes() const {
+    return std::span<const char, length>(data_);
   }
 
   constexpr std::size_t size() const {

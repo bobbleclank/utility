@@ -1,7 +1,10 @@
 #include "bc/utility/padded_string.h"
 
 #include <cstddef>
+#include <span>
 #include <string>
+#include <string_view>
+#include <type_traits>
 
 #include <gtest/gtest.h>
 
@@ -92,6 +95,57 @@ TYPED_TEST(Padded_string_test, string_view_constructor) {
 TYPED_TEST(Padded_string_DeathTest, string_view_constructor) {
   std::string str(TypeParam::max_size() + 1, 'A');
   ASSERT_DEATH(TypeParam s(str), "");
+}
+
+TYPED_TEST(Padded_string_test, bytes) {
+  constexpr auto max_size = TypeParam::max_size();
+  constexpr auto pad_char = TypeParam::pad_char;
+
+  {
+    TypeParam s;
+    std::string expected(max_size, pad_char);
+    ASSERT_EQ(std::string_view(s.bytes()), expected);
+  }
+  {
+    TypeParam s("");
+    std::string expected(max_size, pad_char);
+    ASSERT_EQ(std::string_view(s.bytes()), expected);
+  }
+  {
+    TypeParam s("AB");
+    auto expected = std::string("AB") + std::string(max_size - 2, pad_char);
+    ASSERT_EQ(std::string_view(s.bytes()), expected);
+  }
+  {
+    std::string str(max_size, 'A');
+    TypeParam s(str);
+    auto expected = str;
+    ASSERT_EQ(std::string_view(s.bytes()), expected);
+  }
+  {
+    auto str = std::string("A") + pad_char + 'B';
+    TypeParam s(str);
+    auto expected = str + std::string(max_size - 3, pad_char);
+    ASSERT_EQ(std::string_view(s.bytes()), expected);
+  }
+  {
+    auto str = pad_char + std::string("AB");
+    TypeParam s(str);
+    auto expected = str + std::string(max_size - 3, pad_char);
+    ASSERT_EQ(std::string_view(s.bytes()), expected);
+  }
+  {
+    auto str = std::string("AB") + pad_char;
+    TypeParam s(str);
+    auto expected = std::string("AB") + std::string(max_size - 2, pad_char);
+    ASSERT_EQ(std::string_view(s.bytes()), expected);
+  }
+
+  using Bytes = std::span<const char, max_size>;
+  static_assert(std::is_same_v<decltype(TypeParam().bytes()), Bytes>);
+
+  static_assert(TypeParam("A").bytes().front() == 'A');
+  static_assert(TypeParam("A").bytes().back() == pad_char);
 }
 
 TYPED_TEST(Padded_string_test, size) {
