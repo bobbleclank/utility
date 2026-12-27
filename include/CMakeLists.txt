@@ -4,6 +4,7 @@ target_sources(bcutility
     FILE_SET HEADERS
     FILES
       bc/utility/fixed_decimal.h
+      bc/utility/inplace_string.h
       bc/utility/integer.h
       bc/utility/padded_string.h
 )
