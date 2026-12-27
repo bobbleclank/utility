@@ -1,6 +1,7 @@
 #include "bc/utility/padded_string.h"
 
 #include <cstddef>
+#include <format>
 #include <iomanip>
 #include <span>
 #include <sstream>
@@ -317,4 +318,13 @@ TYPED_TEST(Padded_string_test, stream_insertion_operator) {
     oss << std::setw(4) << TypeParam("AB");
     ASSERT_EQ(oss.str(), "  AB");
   }
+}
+
+TYPED_TEST(Padded_string_test, formatter) {
+  ASSERT_EQ(std::format("{}", TypeParam()), "");
+  ASSERT_EQ(std::format("{}", TypeParam("AB")), "AB");
+  ASSERT_EQ(
+      std::format("{}", TypeParam(std::string("AB") + TypeParam::pad_char)),
+      "AB");
+  ASSERT_EQ(std::format("{:4}", TypeParam("AB")), "AB  ");
 }

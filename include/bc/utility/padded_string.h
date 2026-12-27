@@ -6,6 +6,7 @@
 #include <compare>
 #include <cstddef>
 #include <cstdlib>
+#include <format>
 #include <iosfwd>
 #include <span>
 #include <string_view>
@@ -57,5 +58,16 @@ private:
 };
 
 } // namespace bc::utility
+
+template <std::size_t length, char pad, typename Tag>
+struct std::formatter<bc::utility::Padded_string<length, pad, Tag>>
+    : std::formatter<std::string_view> {
+  template <typename Format_context>
+  typename Format_context::iterator
+  format(const bc::utility::Padded_string<length, pad, Tag>& s,
+         Format_context& ctx) const {
+    return std::formatter<std::string_view>::format(s.view(), ctx);
+  }
+};
 
 #endif
