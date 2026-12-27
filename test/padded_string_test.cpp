@@ -1,5 +1,7 @@
 #include "bc/utility/padded_string.h"
 
+#include "operator_concepts.h"
+
 #include <cstddef>
 #include <format>
 #include <functional>
@@ -14,10 +16,12 @@
 #include <gtest/gtest.h>
 
 using namespace bc::utility;
+using namespace bc::utility::test;
 
 namespace {
 
 struct Tag {};
+struct Other_tag {};
 
 template <typename T>
 class Padded_string_test : public testing::Test {};
@@ -100,6 +104,24 @@ TYPED_TEST(Padded_string_test, string_view_constructor) {
 TYPED_TEST(Padded_string_DeathTest, string_view_constructor) {
   std::string str(TypeParam::max_size() + 1, 'A');
   ASSERT_DEATH(TypeParam s(str), "");
+}
+
+TYPED_TEST(Padded_string_test, conversions) {
+  constexpr auto max_size = TypeParam::max_size();
+  constexpr auto pad_char = TypeParam::pad_char;
+  using Other = Padded_string<max_size, pad_char, Other_tag>;
+  using Other_length = Padded_string<max_size + 1, pad_char, Tag>;
+  using Other_pad = Padded_string<max_size, '~', Tag>;
+
+  static_assert(std::is_constructible_v<TypeParam, std::string_view>);
+  static_assert(!std::is_convertible_v<std::string_view, TypeParam>);
+  static_assert(!std::is_convertible_v<TypeParam, std::string_view>);
+  static_assert(!std::is_constructible_v<std::string, TypeParam>);
+  static_assert(!std::is_constructible_v<TypeParam, Other>);
+  static_assert(!std::is_constructible_v<TypeParam, Other_length>);
+  static_assert(!std::is_constructible_v<Other_length, TypeParam>);
+  static_assert(!std::is_constructible_v<TypeParam, Other_pad>);
+  static_assert(!std::is_constructible_v<Other_pad, TypeParam>);
 }
 
 TYPED_TEST(Padded_string_test, bytes) {
@@ -297,6 +319,32 @@ TEST(Padded_string, comparison_operators_high_pad) {
   ASSERT_FALSE(shorter == longer);
   ASSERT_FALSE(shorter < longer);
   ASSERT_TRUE(shorter > longer);
+}
+
+TYPED_TEST(Padded_string_test, operand_types) {
+  constexpr auto max_size = TypeParam::max_size();
+  constexpr auto pad_char = TypeParam::pad_char;
+  using Other = Padded_string<max_size, pad_char, Other_tag>;
+  using Other_length = Padded_string<max_size + 1, pad_char, Tag>;
+  using Other_pad = Padded_string<max_size, '~', Tag>;
+
+  static_assert(Equality_operator<TypeParam, TypeParam>);
+  static_assert(!Equality_operator<TypeParam, std::string_view>);
+  static_assert(!Equality_operator<std::string_view, TypeParam>);
+  static_assert(!Equality_operator<TypeParam, const char*>);
+  static_assert(!Equality_operator<const char*, TypeParam>);
+  static_assert(!Equality_operator<TypeParam, Other>);
+  static_assert(!Equality_operator<TypeParam, Other_length>);
+  static_assert(!Equality_operator<TypeParam, Other_pad>);
+
+  static_assert(Three_way_comparison_operator<TypeParam, TypeParam>);
+  static_assert(!Three_way_comparison_operator<TypeParam, std::string_view>);
+  static_assert(!Three_way_comparison_operator<std::string_view, TypeParam>);
+  static_assert(!Three_way_comparison_operator<TypeParam, const char*>);
+  static_assert(!Three_way_comparison_operator<const char*, TypeParam>);
+  static_assert(!Three_way_comparison_operator<TypeParam, Other>);
+  static_assert(!Three_way_comparison_operator<TypeParam, Other_length>);
+  static_assert(!Three_way_comparison_operator<TypeParam, Other_pad>);
 }
 
 TYPED_TEST(Padded_string_test, stream_insertion_operator) {
