@@ -6,6 +6,7 @@
 #include <compare>
 #include <cstddef>
 #include <cstdlib>
+#include <iosfwd>
 #include <span>
 #include <string_view>
 
@@ -46,6 +47,10 @@ public:
 
   friend std::strong_ordering operator<=>(const Padded_string&,
                                           const Padded_string&) = default;
+
+  friend std::ostream& operator<<(std::ostream& os, const Padded_string& rhs) {
+    return os << rhs.view();
+  }
 
 private:
   std::array<char, length> data_;

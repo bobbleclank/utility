@@ -1,7 +1,9 @@
 #include "bc/utility/padded_string.h"
 
 #include <cstddef>
+#include <iomanip>
 #include <span>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -292,4 +294,27 @@ TEST(Padded_string, comparison_operators_high_pad) {
   ASSERT_FALSE(shorter == longer);
   ASSERT_FALSE(shorter < longer);
   ASSERT_TRUE(shorter > longer);
+}
+
+TYPED_TEST(Padded_string_test, stream_insertion_operator) {
+  {
+    std::ostringstream oss;
+    oss << TypeParam();
+    ASSERT_EQ(oss.str(), "");
+  }
+  {
+    std::ostringstream oss;
+    oss << TypeParam("AB");
+    ASSERT_EQ(oss.str(), "AB");
+  }
+  {
+    std::ostringstream oss;
+    oss << TypeParam(std::string("AB") + TypeParam::pad_char);
+    ASSERT_EQ(oss.str(), "AB");
+  }
+  {
+    std::ostringstream oss;
+    oss << std::setw(4) << TypeParam("AB");
+    ASSERT_EQ(oss.str(), "  AB");
+  }
 }
