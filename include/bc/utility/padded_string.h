@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdlib>
 #include <format>
+#include <functional>
 #include <iosfwd>
 #include <span>
 #include <string_view>
@@ -67,6 +68,14 @@ struct std::formatter<bc::utility::Padded_string<length, pad, Tag>>
   format(const bc::utility::Padded_string<length, pad, Tag>& s,
          Format_context& ctx) const {
     return std::formatter<std::string_view>::format(s.view(), ctx);
+  }
+};
+
+template <std::size_t length, char pad, typename Tag>
+struct std::hash<bc::utility::Padded_string<length, pad, Tag>> {
+  std::size_t operator()(
+      const bc::utility::Padded_string<length, pad, Tag>& s) const noexcept {
+    return std::hash<std::string_view>()(s.view());
   }
 };
 

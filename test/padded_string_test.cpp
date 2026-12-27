@@ -2,12 +2,14 @@
 
 #include <cstddef>
 #include <format>
+#include <functional>
 #include <iomanip>
 #include <span>
 #include <sstream>
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <unordered_set>
 
 #include <gtest/gtest.h>
 
@@ -327,4 +329,17 @@ TYPED_TEST(Padded_string_test, formatter) {
       std::format("{}", TypeParam(std::string("AB") + TypeParam::pad_char)),
       "AB");
   ASSERT_EQ(std::format("{:4}", TypeParam("AB")), "AB  ");
+}
+
+TYPED_TEST(Padded_string_test, hash) {
+  {
+    ASSERT_EQ(std::hash<TypeParam>()(TypeParam("AB")),
+              std::hash<std::string_view>()("AB"));
+  }
+  {
+    std::unordered_set<TypeParam> s;
+    s.insert(TypeParam("AB"));
+    ASSERT_NE(s.find(TypeParam("AB")), s.end());
+    ASSERT_EQ(s.find(TypeParam("AC")), s.end());
+  }
 }
