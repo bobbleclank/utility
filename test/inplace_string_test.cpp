@@ -1,5 +1,7 @@
 #include "bc/utility/inplace_string.h"
 
+#include "operator_concepts.h"
+
 #include <cstddef>
 #include <format>
 #include <functional>
@@ -7,16 +9,19 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <unordered_set>
 
 #include <gtest/gtest.h>
 
 using namespace bc::utility;
+using namespace bc::utility::test;
 using namespace std::string_view_literals;
 
 namespace {
 
 struct Tag {};
+struct Other_tag {};
 
 template <typename T>
 class Inplace_string_test : public testing::Test {};
@@ -83,6 +88,20 @@ TYPED_TEST(Inplace_string_test, string_view_constructor) {
 TYPED_TEST(Inplace_string_DeathTest, string_view_constructor) {
   std::string str(TypeParam::max_size() + 1, 'A');
   ASSERT_DEATH(TypeParam s(str), "");
+}
+
+TYPED_TEST(Inplace_string_test, conversions) {
+  constexpr auto max_size = TypeParam::max_size();
+  using Other = Inplace_string<max_size, Other_tag>;
+  using Other_capacity = Inplace_string<max_size + 1, Tag>;
+
+  static_assert(std::is_constructible_v<TypeParam, std::string_view>);
+  static_assert(!std::is_convertible_v<std::string_view, TypeParam>);
+  static_assert(!std::is_convertible_v<TypeParam, std::string_view>);
+  static_assert(!std::is_constructible_v<std::string, TypeParam>);
+  static_assert(!std::is_constructible_v<TypeParam, Other>);
+  static_assert(!std::is_constructible_v<TypeParam, Other_capacity>);
+  static_assert(!std::is_constructible_v<Other_capacity, TypeParam>);
 }
 
 TYPED_TEST(Inplace_string_test, begin) {
@@ -349,6 +368,28 @@ TYPED_TEST(Inplace_string_test, comparison_operators_stale) {
   ASSERT_FALSE(popped == same_bytes);
   ASSERT_TRUE(popped < same_bytes);
   ASSERT_FALSE(same_bytes < popped);
+}
+
+TYPED_TEST(Inplace_string_test, operand_types) {
+  constexpr auto max_size = TypeParam::max_size();
+  using Other = Inplace_string<max_size, Other_tag>;
+  using Other_capacity = Inplace_string<max_size + 1, Tag>;
+
+  static_assert(Equality_operator<TypeParam, TypeParam>);
+  static_assert(!Equality_operator<TypeParam, std::string_view>);
+  static_assert(!Equality_operator<std::string_view, TypeParam>);
+  static_assert(!Equality_operator<TypeParam, const char*>);
+  static_assert(!Equality_operator<const char*, TypeParam>);
+  static_assert(!Equality_operator<TypeParam, Other>);
+  static_assert(!Equality_operator<TypeParam, Other_capacity>);
+
+  static_assert(Three_way_comparison_operator<TypeParam, TypeParam>);
+  static_assert(!Three_way_comparison_operator<TypeParam, std::string_view>);
+  static_assert(!Three_way_comparison_operator<std::string_view, TypeParam>);
+  static_assert(!Three_way_comparison_operator<TypeParam, const char*>);
+  static_assert(!Three_way_comparison_operator<const char*, TypeParam>);
+  static_assert(!Three_way_comparison_operator<TypeParam, Other>);
+  static_assert(!Three_way_comparison_operator<TypeParam, Other_capacity>);
 }
 
 TYPED_TEST(Inplace_string_test, stream_insertion_operator) {
