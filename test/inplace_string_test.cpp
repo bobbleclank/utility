@@ -2,10 +2,12 @@
 
 #include <cstddef>
 #include <format>
+#include <functional>
 #include <iomanip>
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <unordered_set>
 
 #include <gtest/gtest.h>
 
@@ -389,4 +391,22 @@ TYPED_TEST(Inplace_string_test, formatter) {
   }
   ASSERT_EQ(std::format("{}", TypeParam("A\0B\0"sv)), "A\0B\0"sv);
   ASSERT_EQ(std::format("{:4}", TypeParam("AB")), "AB  ");
+}
+
+TYPED_TEST(Inplace_string_test, hash) {
+  {
+    ASSERT_EQ(std::hash<TypeParam>()(TypeParam("AB")),
+              std::hash<std::string_view>()("AB"));
+  }
+  {
+    TypeParam s("ABC");
+    s.pop_back();
+    ASSERT_EQ(std::hash<TypeParam>()(s), std::hash<std::string_view>()("AB"));
+  }
+  {
+    std::unordered_set<TypeParam> s;
+    s.insert(TypeParam("AB"));
+    ASSERT_NE(s.find(TypeParam("AB")), s.end());
+    ASSERT_EQ(s.find(TypeParam("AC")), s.end());
+  }
 }

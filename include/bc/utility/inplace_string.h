@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <format>
+#include <functional>
 #include <iosfwd>
 #include <limits>
 #include <string_view>
@@ -104,6 +105,14 @@ struct std::formatter<bc::utility::Inplace_string<capacity, Tag>>
   format(const bc::utility::Inplace_string<capacity, Tag>& s,
          Format_context& ctx) const {
     return std::formatter<std::string_view>::format(s.view(), ctx);
+  }
+};
+
+template <std::size_t capacity, typename Tag>
+struct std::hash<bc::utility::Inplace_string<capacity, Tag>> {
+  std::size_t operator()(
+      const bc::utility::Inplace_string<capacity, Tag>& s) const noexcept {
+    return std::hash<std::string_view>()(s.view());
   }
 };
 
