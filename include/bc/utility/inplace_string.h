@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <format>
 #include <iosfwd>
 #include <limits>
 #include <string_view>
@@ -94,5 +95,16 @@ private:
 };
 
 } // namespace bc::utility
+
+template <std::size_t capacity, typename Tag>
+struct std::formatter<bc::utility::Inplace_string<capacity, Tag>>
+    : std::formatter<std::string_view> {
+  template <typename Format_context>
+  typename Format_context::iterator
+  format(const bc::utility::Inplace_string<capacity, Tag>& s,
+         Format_context& ctx) const {
+    return std::formatter<std::string_view>::format(s.view(), ctx);
+  }
+};
 
 #endif

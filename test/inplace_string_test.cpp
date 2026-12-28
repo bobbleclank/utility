@@ -1,6 +1,7 @@
 #include "bc/utility/inplace_string.h"
 
 #include <cstddef>
+#include <format>
 #include <iomanip>
 #include <sstream>
 #include <string>
@@ -376,4 +377,16 @@ TYPED_TEST(Inplace_string_test, stream_insertion_operator) {
     oss << std::setw(4) << TypeParam("AB");
     ASSERT_EQ(oss.str(), "  AB");
   }
+}
+
+TYPED_TEST(Inplace_string_test, formatter) {
+  ASSERT_EQ(std::format("{}", TypeParam()), "");
+  ASSERT_EQ(std::format("{}", TypeParam("AB")), "AB");
+  {
+    TypeParam s("ABC");
+    s.pop_back();
+    ASSERT_EQ(std::format("{}", s), "AB");
+  }
+  ASSERT_EQ(std::format("{}", TypeParam("A\0B\0"sv)), "A\0B\0"sv);
+  ASSERT_EQ(std::format("{:4}", TypeParam("AB")), "AB  ");
 }
