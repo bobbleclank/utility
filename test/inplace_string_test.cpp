@@ -1,6 +1,8 @@
 #include "bc/utility/inplace_string.h"
 
 #include <cstddef>
+#include <iomanip>
+#include <sstream>
 #include <string>
 #include <string_view>
 
@@ -344,4 +346,34 @@ TYPED_TEST(Inplace_string_test, comparison_operators_stale) {
   ASSERT_FALSE(popped == same_bytes);
   ASSERT_TRUE(popped < same_bytes);
   ASSERT_FALSE(same_bytes < popped);
+}
+
+TYPED_TEST(Inplace_string_test, stream_insertion_operator) {
+  {
+    std::ostringstream oss;
+    oss << TypeParam();
+    ASSERT_EQ(oss.str(), "");
+  }
+  {
+    std::ostringstream oss;
+    oss << TypeParam("AB");
+    ASSERT_EQ(oss.str(), "AB");
+  }
+  {
+    TypeParam s("ABC");
+    s.pop_back();
+    std::ostringstream oss;
+    oss << s;
+    ASSERT_EQ(oss.str(), "AB");
+  }
+  {
+    std::ostringstream oss;
+    oss << TypeParam("A\0B\0"sv);
+    ASSERT_EQ(oss.str(), "A\0B\0"sv);
+  }
+  {
+    std::ostringstream oss;
+    oss << std::setw(4) << TypeParam("AB");
+    ASSERT_EQ(oss.str(), "  AB");
+  }
 }

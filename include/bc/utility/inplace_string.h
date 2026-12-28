@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <iosfwd>
 #include <limits>
 #include <string_view>
 
@@ -81,6 +82,10 @@ public:
   friend constexpr std::strong_ordering operator<=>(const Inplace_string& lhs,
                                                     const Inplace_string& rhs) {
     return lhs.view() <=> rhs.view();
+  }
+
+  friend std::ostream& operator<<(std::ostream& os, const Inplace_string& rhs) {
+    return os << rhs.view();
   }
 
 private:
