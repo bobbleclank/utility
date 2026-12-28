@@ -29,6 +29,28 @@ public:
     return std::string_view(data_.data(), size_);
   }
 
+  constexpr const char* begin() const { return data_.data(); }
+
+  constexpr const char* end() const {
+    // NOLINTNEXTLINE(*-pro-bounds-pointer-arithmetic): size_ <= capacity
+    return data_.data() + size_;
+  }
+
+  constexpr const char& front() const {
+    if (size_ == 0)
+      std::abort();
+    return data_.front();
+  }
+
+  constexpr const char& back() const {
+    if (size_ == 0)
+      std::abort();
+    // NOLINTBEGIN(*-pro-bounds-avoid-unchecked-container-access)
+    // NOLINTNEXTLINE(*-pro-bounds-constant-array-index): 0 < size_ <= capacity
+    return data_[size_ - 1];
+    // NOLINTEND(*-pro-bounds-avoid-unchecked-container-access)
+  }
+
   constexpr std::size_t size() const { return std::size_t{size_}; }
 
   static constexpr std::size_t max_size() { return capacity; }

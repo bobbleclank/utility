@@ -80,6 +80,91 @@ TYPED_TEST(Inplace_string_DeathTest, string_view_constructor) {
   ASSERT_DEATH(TypeParam s(str), "");
 }
 
+TYPED_TEST(Inplace_string_test, begin) {
+  {
+    TypeParam s;
+    ASSERT_EQ(s.begin(), s.end());
+  }
+  {
+    TypeParam s("AB");
+    ASSERT_EQ(*s.begin(), 'A');
+  }
+
+  static_assert(*TypeParam("AB").begin() == 'A');
+}
+
+TYPED_TEST(Inplace_string_test, end) {
+  {
+    TypeParam s;
+    ASSERT_EQ(std::string_view(s.begin(), s.end()), "");
+  }
+  {
+    TypeParam s("AB");
+    ASSERT_EQ(std::string_view(s.begin(), s.end()), "AB");
+  }
+  {
+    std::string str(TypeParam::max_size(), 'A');
+    TypeParam s(str);
+    ASSERT_EQ(std::string_view(s.begin(), s.end()), str);
+  }
+  {
+    TypeParam s("ABC");
+    s.pop_back();
+    ASSERT_EQ(std::string_view(s.begin(), s.end()), "AB");
+  }
+
+  static_assert([] {
+    TypeParam s("AB");
+    return s.end() - s.begin();
+  }() == std::ptrdiff_t{2});
+}
+
+TYPED_TEST(Inplace_string_test, front) {
+  {
+    TypeParam s("A");
+    ASSERT_EQ(s.front(), 'A');
+  }
+  {
+    TypeParam s("AB");
+    ASSERT_EQ(s.front(), 'A');
+  }
+
+  static_assert(TypeParam("AB").front() == 'A');
+}
+
+TYPED_TEST(Inplace_string_DeathTest, front) {
+  TypeParam s;
+  ASSERT_DEATH(s.front(), "");
+}
+
+TYPED_TEST(Inplace_string_test, back) {
+  {
+    TypeParam s("A");
+    ASSERT_EQ(s.back(), 'A');
+  }
+  {
+    TypeParam s("AB");
+    ASSERT_EQ(s.back(), 'B');
+  }
+  {
+    std::string str(TypeParam::max_size() - 1, 'A');
+    TypeParam s(str + 'Z');
+    ASSERT_EQ(s.back(), 'Z');
+  }
+  {
+    TypeParam s("ABC");
+    s.pop_back();
+    ASSERT_EQ(s.back(), 'B');
+  }
+
+  static_assert(TypeParam("AB").back() == 'B');
+}
+
+TYPED_TEST(Inplace_string_DeathTest, back) {
+  TypeParam s;
+  ASSERT_DEATH(s.back(), "");
+}
+
 TYPED_TEST(Inplace_string_test, size) {
   {
     TypeParam s;
