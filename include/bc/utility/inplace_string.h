@@ -35,6 +35,22 @@ public:
 
   constexpr bool empty() const { return size_ == 0; }
 
+  constexpr void push_back(char c) {
+    if (size_ == capacity)
+      std::abort();
+    // NOLINTBEGIN(*-pro-bounds-avoid-unchecked-container-access)
+    // NOLINTNEXTLINE(*-pro-bounds-constant-array-index): size_ < capacity
+    data_[size_] = c;
+    // NOLINTEND(*-pro-bounds-avoid-unchecked-container-access)
+    ++size_;
+  }
+
+  constexpr void pop_back() {
+    if (size_ == 0)
+      std::abort();
+    --size_;
+  }
+
   friend constexpr bool operator==(const Inplace_string& lhs,
                                    const Inplace_string& rhs) {
     return lhs.view() == rhs.view();

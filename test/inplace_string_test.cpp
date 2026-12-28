@@ -133,6 +133,73 @@ TYPED_TEST(Inplace_string_test, empty) {
   static_assert(!TypeParam("AB").empty());
 }
 
+TYPED_TEST(Inplace_string_test, push_back) {
+  {
+    TypeParam s;
+    s.push_back('A');
+    ASSERT_EQ(s.view(), "A");
+  }
+  {
+    TypeParam s("AB");
+    s.push_back('C');
+    ASSERT_EQ(s.view(), "ABC");
+  }
+  {
+    std::string str(TypeParam::max_size() - 1, 'A');
+    TypeParam s(str);
+    s.push_back('Z');
+    ASSERT_EQ(s.view(), str + 'Z');
+  }
+
+  static_assert([] {
+    TypeParam s("A");
+    s.push_back('B');
+    return s.view().back();
+  }() == 'B');
+}
+
+TYPED_TEST(Inplace_string_DeathTest, push_back) {
+  std::string str(TypeParam::max_size(), 'A');
+  TypeParam s(str);
+  ASSERT_DEATH(s.push_back('Z'), "");
+}
+
+TYPED_TEST(Inplace_string_test, pop_back) {
+  {
+    TypeParam s("A");
+    s.pop_back();
+    ASSERT_EQ(s.view(), "");
+  }
+  {
+    TypeParam s("AB");
+    s.pop_back();
+    ASSERT_EQ(s.view(), "A");
+  }
+  {
+    std::string str(TypeParam::max_size() - 1, 'A');
+    TypeParam s(str + 'Z');
+    s.pop_back();
+    ASSERT_EQ(s.view(), str);
+  }
+  {
+    TypeParam s("AB");
+    s.pop_back();
+    s.push_back('C');
+    ASSERT_EQ(s.view(), "AC");
+  }
+
+  static_assert([] {
+    TypeParam s("AB");
+    s.pop_back();
+    return s.view().back();
+  }() == 'A');
+}
+
+TYPED_TEST(Inplace_string_DeathTest, pop_back) {
+  TypeParam s;
+  ASSERT_DEATH(s.pop_back(), "");
+}
+
 TYPED_TEST(Inplace_string_test, comparison_operators) {
   TypeParam low("AB");
   TypeParam high("AC");
@@ -177,4 +244,19 @@ TYPED_TEST(Inplace_string_test, comparison_operators_prefix) {
   ASSERT_FALSE(shorter == longer);
   ASSERT_TRUE(shorter < longer);
   ASSERT_FALSE(longer < shorter);
+}
+
+TYPED_TEST(Inplace_string_test, comparison_operators_stale) {
+  TypeParam popped("ABC");
+  popped.pop_back();
+
+  TypeParam same_view("AB");
+  ASSERT_TRUE(popped == same_view);
+  ASSERT_FALSE(popped < same_view);
+  ASSERT_FALSE(same_view < popped);
+
+  TypeParam same_bytes("ABC");
+  ASSERT_FALSE(popped == same_bytes);
+  ASSERT_TRUE(popped < same_bytes);
+  ASSERT_FALSE(same_bytes < popped);
 }
